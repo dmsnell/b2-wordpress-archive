@@ -79,6 +79,7 @@ switch($action) {
 			$comment_status = $HTTP_POST_VARS['comment_status'];
 			$ping_status = $HTTP_POST_VARS['ping_status'];
 			$post_password = addslashes($HTTP_POST_VARS['post_password']);
+			$post_name = sanitize_title($post_title);
 
         if ($user_level == 0)
             die ('Cheatin&#8217; uh?');
@@ -101,15 +102,15 @@ switch($action) {
 
         if((get_settings('use_geo_positions')) && (strlen($latstr) > 2) && (strlen($lonstr) > 2) ) {
 		$postquery ="INSERT INTO $tableposts
-                (ID, post_author, post_date, post_content, post_title, post_category, post_lat, post_lon, post_excerpt,  post_status, comment_status, ping_status, post_password)
+                (ID, post_author, post_date, post_content, post_title, post_category, post_lat, post_lon, post_excerpt,  post_status, comment_status, ping_status, post_password, post_name)
                 VALUES
-                ('0','$user_ID','$now','$content','$post_title','$post_category',$post_latf,$post_lonf,'$excerpt', '$post_status', '$comment_status', '$ping_status', '$post_password')
+                ('0','$user_ID','$now','$content','$post_title','$post_category',$post_latf,$post_lonf,'$excerpt', '$post_status', '$comment_status', '$ping_status', '$post_password', '$post_name')
                 ";
         } else {
 		$postquery ="INSERT INTO $tableposts
-                (ID, post_author, post_date, post_content, post_title, post_category,  post_excerpt,  post_status, comment_status, ping_status, post_password)
+                (ID, post_author, post_date, post_content, post_title, post_category,  post_excerpt,  post_status, comment_status, ping_status, post_password, post_name)
                 VALUES
-                ('0','$user_ID','$now','$content','$post_title','$post_category','$excerpt', '$post_status', '$comment_status', '$ping_status', '$post_password')
+                ('0','$user_ID','$now','$content','$post_title','$post_category','$excerpt', '$post_status', '$comment_status', '$ping_status', '$post_password', '$post_name')
                 ";
         }
         $postquery =
@@ -239,6 +240,7 @@ switch($action) {
 			$comment_status = $HTTP_POST_VARS['comment_status'];
 			$ping_status = $HTTP_POST_VARS['ping_status'];
 			$post_password = addslashes($HTTP_POST_VARS['post_password']);
+			$post_name = sanitize_title($post_title);
 
         if (($user_level > 4) && (!empty($HTTP_POST_VARS['edit_date']))) {
             $aa = $HTTP_POST_VARS['aa'];
@@ -266,7 +268,8 @@ switch($action) {
 				post_status = '$post_status',
 				comment_status = '$comment_status',
 				ping_status = '$ping_status',
-				post_password = '$post_password'
+				post_password = '$post_password',
+				post_name = '$post_name'
 			WHERE ID = $post_ID ");
 
         if (isset($sleep_after_edit) && $sleep_after_edit > 0) {
@@ -276,7 +279,6 @@ switch($action) {
         // are we going from draft/private to published?
         if ((($prev_status == 'draft') || ($prev_status == 'private')) && ($post_status == 'publish')) {
             pingWeblogs($blog_ID);
-            pingCafelog($cafelogID, $post_title, $post_ID);
             pingBlogs($blog_ID);
 
             if ($post_pingback) {
